@@ -1,9 +1,10 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../domain/entities/fotografia.dart';
 import '../../domain/usecases/actualizar_fotografia.dart';
 import '../../domain/usecases/consultar_fotografias.dart';
 import '../../domain/usecases/eliminar_fotografia.dart';
+import '../widgets/mapa_ubicacion.dart';
 
 class FotografiasPage extends StatefulWidget {
   final ConsultarFotografias consultarFotografias;
@@ -95,7 +96,7 @@ class _FotografiasPageState extends State<FotografiasPage> {
       },
     );
 
-    controller.dispose();
+    Future.delayed(const Duration(milliseconds: 300), controller.dispose);
 
     if (nuevaDescripcion == null || foto.id == null) return;
 
@@ -143,6 +144,41 @@ class _FotografiasPageState extends State<FotografiasPage> {
     } catch (e) {
       _mostrarMensaje('Error al eliminar evidencia: $e', esError: true);
     }
+  }
+
+  void _verEnMapa(Fotografia foto) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Ubicación en el mapa'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MapaUbicacion(
+                  latitud: foto.latitud,
+                  longitud: foto.longitud,
+                  altura: 260,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Lat: ${foto.latitud.toStringAsFixed(6)} | Lng: ${foto.longitud.toStringAsFixed(6)}',
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cerrar'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -196,15 +232,20 @@ class _FotografiasPageState extends State<FotografiasPage> {
                                 const SizedBox(height: 2),
                                 Text('Fecha y hora: ${foto.fechaHora}'),
                                 const SizedBox(height: 8),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
+                                Wrap(
+                                  alignment: WrapAlignment.end,
+                                  spacing: 4,
                                   children: [
+                                    TextButton.icon(
+                                      onPressed: () => _verEnMapa(foto),
+                                      icon: const Icon(Icons.map),
+                                      label: const Text('Mapa'),
+                                    ),
                                     TextButton.icon(
                                       onPressed: () => _editarDescripcion(foto),
                                       icon: const Icon(Icons.edit),
                                       label: const Text('Editar'),
                                     ),
-                                    const SizedBox(width: 8),
                                     TextButton.icon(
                                       onPressed: () => _confirmarEliminar(foto),
                                       icon: const Icon(Icons.delete, color: Colors.red),

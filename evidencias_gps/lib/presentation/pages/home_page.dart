@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,6 +9,7 @@ import '../../domain/usecases/eliminar_fotografia.dart';
 import '../../domain/usecases/registrar_fotografia.dart';
 import '../../services/camera_service.dart';
 import '../../services/location_service.dart';
+import '../widgets/mapa_ubicacion.dart';
 import 'fotografias_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -224,6 +225,14 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+            if (_latitud != null && _longitud != null) ...[
+              const SizedBox(height: 12),
+              MapaUbicacion(
+                latitud: _latitud!,
+                longitud: _longitud!,
+                altura: 200,
+              ),
+            ],
             const SizedBox(height: 16),
             TextField(
               controller: _descripcionController,
